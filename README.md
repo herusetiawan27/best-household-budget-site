@@ -12,21 +12,22 @@
 
 ## What it is
 
-HomeLedger is a warm, simple household budget planner for one family — the Hartonos, November 2026. Everything works: add transactions, edit budget limits, flip bills paid/unpaid, contribute to savings goals, and read reports with hand-drawn canvas charts. All data persists in the browser (localStorage); sample data seeds on first run and can be restored with "Reset sample data".
+HomeLedger is a warm, full-featured household budget planner for one family — the Hartonos — built on a single ledger of transactions spanning **six months (June – November 2026)** across **three accounts** (Bank BCA, a cash wallet and an OVO e-wallet, topped up monthly from the bank). Every figure on every screen is computed from that one ledger, so an edit anywhere shows up everywhere: balances, budget bars, projections and reports. All data persists in the browser (localStorage); sample data seeds on first run and can be restored any time.
 
 ## Views
 
-- **Dashboard** — income, spent, left to spend, savings rate, budget-health ring, per-category bars, recent transactions, upcoming bills.
-- **Budget** — monthly limits for 10 categories with progress bars and over/under states; edit any limit and save. Includes a 50/30/20 guide comparison.
-- **Transactions** — working add form (date, description, category, type, amount), filter by category and type, delete a row; totals update everywhere.
-- **Bills** — 10 recurring bills with due dates, amounts, paid/unpaid toggles, days-until-due badges and monthly totals.
-- **Goals** — 4 savings goals with progress bars and working contributions taken from the month's leftover.
-- **Reports** — spending-by-category donut and income-vs-spending grouped bars for the last 6 months, drawn by hand on canvas (no libraries), plus three computed insights.
+- **Dashboard** — net position and per-account balances; November income/spending with month-over-month deltas; a budget health score (categories inside limits + savings rate); a spending-pace projection with an over/under verdict; a 6-month net cash-flow chart with hover tooltips; next bills due; spending vs budget bars; recent transactions.
+- **Budget** — monthly limits for 10 categories with progress bars (amber at 80%, red when over), inline limit editing, expandable per-category detail with its top items, and a 50/30/20 analyzer that compares the actual needs/wants/savings split with the target and computes a concrete rebalancing suggestion.
+- **Transactions** — full CRUD over 181 ledger entries: add, edit and delete; search; filters by month, category, account and type (including goal transfers and account top-ups); running totals of the filtered view; one-click **CSV export** of exactly what is on screen.
+- **Bills** — 10 recurring bills with due-date countdowns (and overdue flags), per-bill and total **annual cost**, and payments that record the date and the account paid from (with undo).
+- **Goals** — 4 savings goals with progress rings, monthly contributions, and a **projected completion date** that moves closer live as contributions are added. Contributions are transfers out of a chosen account, not spending.
+- **Reports** — income vs spending grouped bars and a savings-rate line chart across 6 months; a category donut for any selected month; a November-vs-October comparison table per category; and auto-generated insights (fastest-growing category, best saving month, saving streak) computed from the data.
+- **Tools** — JSON backup export and import (shape-checked, replaces data only on a valid backup), plus reset to the sample data.
 
 ## Tech
 
 - Static site, no build step, no network requests, no external fonts or scripts — works offline.
-- Single-page app with hash routing (`#/dashboard`, `#/budget`, `#/transactions`, `#/bills`, `#/goals`, `#/reports`).
+- Single-page app with hash routing (`#/dashboard`, `#/budget`, `#/transactions`, `#/bills`, `#/goals`, `#/reports`, `#/tools`).
 - Responsive down to 360 px: sidebar on desktop, top bar + bottom nav on phones.
 - `main.ts` (Node 22, stdlib only) builds the submission dossier: it copies `app/` and `screenshots/` to the output directory, validates the scorer caps, and writes `dossier.json` via the vendored `vendor/makefun-frontend.ts`.
 
