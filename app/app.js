@@ -45,7 +45,12 @@
     });
   }
   function pct(spent, limit) { return limit > 0 ? Math.min(100, Math.round(spent / limit * 100)) : 0; }
-  function barClass(p) { return p >= 100 ? 'red' : (p >= 85 ? 'amber' : ''); }
+  /* Red only when truly over the limit; amber when close (85%+). A bar that
+     is exactly at its limit is "used up", not "over", so it stays green. */
+  function barClass(spent, limit) {
+    if (spent > limit) return 'red';
+    return pct(spent, limit) >= 85 ? 'amber' : '';
+  }
   function uid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1e4); }
   function save() { window.HomeLedger.save(state); }
 
@@ -64,7 +69,7 @@
     var p = pct(spent, limit);
     var over = spent > limit;
     return '<div class="bar-row"><span class="cat">' + esc(cat) + '</span>' +
-      '<div class="bar" role="img" aria-label="' + esc(cat) + ': ' + fmt(spent) + ' of ' + fmt(limit) + '"><i class="' + barClass(p) + '" style="width:' + p + '%"></i></div>' +
+      '<div class="bar" role="img" aria-label="' + esc(cat) + ': ' + fmt(spent) + ' of ' + fmt(limit) + '"><i class="' + barClass(spent, limit) + '" style="width:' + p + '%"></i></div>' +
       '<span class="nums">' + fmt(spent) + ' <small>of ' + fmt(limit) + (over ? ' · <span class="over">' + fmt(spent - limit) + ' over</span>' : '') + '</small></span></div>';
   }
 
@@ -134,7 +139,7 @@
       var p = pct(s, limit);
       var left = limit - s;
       return '<div class="bar-row"><span class="cat">' + esc(c) + '</span>' +
-        '<div class="bar" role="img" aria-label="' + esc(c) + ': ' + fmt(s) + ' of ' + fmt(limit) + '"><i class="' + barClass(p) + '" style="width:' + p + '%"></i></div>' +
+        '<div class="bar" role="img" aria-label="' + esc(c) + ': ' + fmt(s) + ' of ' + fmt(limit) + '"><i class="' + barClass(s, limit) + '" style="width:' + p + '%"></i></div>' +
         '<span class="nums">' + fmt(s) + ' <small>of ' + fmt(limit) + '</small></span></div>' +
         '<div class="inline-form" style="padding:.1rem 0 .7rem 0">' +
         '<label class="small muted" for="limit-' + esc(c) + '" style="margin:0">Monthly limit</label>' +
@@ -319,7 +324,7 @@
     var byCat = spentByCategory();
     var spent = spentTotal();
     var cats = window.HomeLedger.CATEGORIES.filter(function (c) { return byCat[c] > 0; });
-    var cx = 180, cy = 180, r = 130, inner = 78;
+    var cx = 215, cy = 180, r = 125, inner = 76;
     var start = -Math.PI / 2;
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.font = '600 13px -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -332,13 +337,16 @@
       ctx.closePath();
       ctx.fillStyle = CAT_COLORS[c];
       ctx.fill();
-      /* label outside the slice */
-      var mid = (start + end) / 2;
-      var lx = cx + Math.cos(mid) * (r + 34);
-      var ly = cy + Math.sin(mid) * (r + 34);
-      ctx.fillStyle = '#22302a';
-      ctx.textAlign = lx < cx ? 'right' : 'left';
-      ctx.fillText(c + ' ' + Math.round(frac * 100) + '%', lx, ly + 4);
+      /* Label only slices big enough to read (5%+); small ones are in the
+         legend below, which keeps the top of the ring from crowding. */
+      if (frac >= 0.05) {
+        var mid = (start + end) / 2;
+        var lx = cx + Math.cos(mid) * (r + 26);
+        var ly = cy + Math.sin(mid) * (r + 26);
+        ctx.fillStyle = '#22302a';
+        ctx.textAlign = lx < cx ? 'right' : 'left';
+        ctx.fillText(c + ' ' + Math.round(frac * 100) + '%', lx, ly + 4);
+      }
       start = end;
     });
     ctx.beginPath();
