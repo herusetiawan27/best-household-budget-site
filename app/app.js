@@ -337,15 +337,16 @@
       ctx.closePath();
       ctx.fillStyle = CAT_COLORS[c];
       ctx.fill();
-      /* Label only slices big enough to read (5%+); small ones are in the
-         legend below, which keeps the top of the ring from crowding. */
+      /* Label only slices big enough to read (5%+), with the percentage
+         only — names and amounts live in the legend below, so no long
+         label can run off the canvas edge or collide with its neighbour. */
       if (frac >= 0.05) {
         var mid = (start + end) / 2;
-        var lx = cx + Math.cos(mid) * (r + 26);
-        var ly = cy + Math.sin(mid) * (r + 26);
+        var lx = cx + Math.cos(mid) * (r + 24);
+        var ly = cy + Math.sin(mid) * (r + 24);
         ctx.fillStyle = '#22302a';
-        ctx.textAlign = lx < cx ? 'right' : 'left';
-        ctx.fillText(c + ' ' + Math.round(frac * 100) + '%', lx, ly + 4);
+        ctx.textAlign = 'center';
+        ctx.fillText(Math.round(frac * 100) + '%', lx, ly + 4);
       }
       start = end;
     });
